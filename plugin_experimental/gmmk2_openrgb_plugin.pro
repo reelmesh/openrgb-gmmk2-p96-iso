@@ -12,6 +12,20 @@ OPENRGB_DIR = $$PWD/../../OpenRGB
 INCLUDEPATH += \
     $$OPENRGB_DIR \
     $$OPENRGB_DIR/RGBController \
+    $$OPENRGB_DIR/hidapi_wrapper \
+    $$OPENRGB_DIR/i2c_smbus \
+    $$OPENRGB_DIR/i2c_tools \
+    $$OPENRGB_DIR/interop \
+    $$OPENRGB_DIR/net_port \
+    $$OPENRGB_DIR/pci_ids \
+    $$OPENRGB_DIR/scsiapi \
+    $$OPENRGB_DIR/serial_port \
+    $$OPENRGB_DIR/super_io \
+    $$OPENRGB_DIR/AutoStart \
+    $$OPENRGB_DIR/KeyboardLayoutManager \
+    $$OPENRGB_DIR/qt \
+    $$OPENRGB_DIR/SPDAccessor \
+    $$OPENRGB_DIR/SuspendResume \
     /usr/include/hidapi
 
 HEADERS += \

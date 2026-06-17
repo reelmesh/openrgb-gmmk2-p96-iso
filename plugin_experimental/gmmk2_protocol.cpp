@@ -25,13 +25,76 @@ bool GMMK2Protocol::Open()
         return true;
     }
 
-    dev = hid_open(VID, PID, nullptr);
+    /* The keyboard exposes multiple HID interfaces. Try each one until we
+       find the RAW HID interface that speaks our offset protocol. */
+    struct hid_device_info* info = hid_enumerate(VID, PID);
+    if(!info)
+    {
+        return false;
+    }
+
+    for(struct hid_device_info* cur = info; cur; cur = cur->next)
+    {
+        if(!cur->path)
+        {
+            continue;
+        }
+
+        hid_device* candidate = hid_open_path(cur->path);
+        if(!candidate)
+        {
+            continue;
+        }
+
+        hid_set_nonblocking(candidate, 0);
+
+        uint8_t version = 0;
+        if(GetProtocolVersionInternal(candidate, version) && version == 0x0E)
+        {
+            dev = candidate;
+            break;
+        }
+
+        hid_close(candidate);
+    }
+
+    hid_free_enumeration(info);
+
     if(!dev)
     {
         return false;
     }
 
-    hid_set_nonblocking(dev, 0);
+    return true;
+}
+
+bool GMMK2Protocol::GetProtocolVersionInternal(hid_device* device, uint8_t& version)
+{
+    uint8_t req[PACKET_SIZE] = {0};
+    req[0] = GET_PROTOCOL_VERSION;
+
+    uint8_t buf[PACKET_SIZE + 1];
+    buf[0] = 0x00;
+    std::memcpy(buf + 1, req, PACKET_SIZE);
+
+    if(hid_write(device, buf, PACKET_SIZE + 1) != PACKET_SIZE + 1)
+    {
+        return false;
+    }
+
+    uint8_t resp[PACKET_SIZE] = {0};
+    int res = hid_read_timeout(device, resp, PACKET_SIZE, 500);
+    if(res != PACKET_SIZE)
+    {
+        return false;
+    }
+
+    if(resp[0] != GET_PROTOCOL_VERSION)
+    {
+        return false;
+    }
+
+    version = resp[1];
     return true;
 }
 

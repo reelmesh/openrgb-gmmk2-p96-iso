@@ -1,5 +1,3 @@
-# OpenRGB Support for GMMK2 P96 ISO
-
 > **⚠️ AI-generated project disclosure**
 >
 > This repository was created with substantial assistance from AI coding tools
@@ -7,6 +5,8 @@
 > C++ developer. The code is provided as-is for experimentation, education, and
 > as a reference for the OpenRGB maintainers or anyone who wants to turn it into
 > a proper upstream contribution. Use at your own risk.
+
+# OpenRGB Support for GMMK2 P96 ISO
 
 Adds **OpenRGB** control to the **Glorious GMMK2 P96 ISO** keyboard while keeping
 **Vial** fully functional. It uses an offset-protocol technique so both OpenRGB
@@ -16,11 +16,11 @@ IDs.
 This project contains:
 
 - A **Vial/QMK firmware patch** that implements the offset OpenRGB protocol.
-- An **OpenRGB SDK bridge** (Python) that exposes the keyboard as a virtual
-  OpenRGB device with LED View and zones.
-- An **optional OpenRGB plugin** (C++/Qt `.so`) that runs inside OpenRGB and
-  registers the keyboard as a native controller alongside your other RGB
-  hardware.
+- An **OpenRGB controller** that is compiled directly into OpenRGB, making the
+  keyboard appear as a native device alongside your other RGB hardware.
+- An **OpenRGB SDK bridge** (Python) for quick testing without recompiling.
+- An **experimental plugin** (does **not** load in stock OpenRGB because
+  OpenRGB does not export the `RGBController` symbols required by plugins).
 
 ## Hardware
 
@@ -40,50 +40,55 @@ This project contains:
 │   ├── openrgb_merged.h
 │   ├── openrgb_merged.c
 │   └── iso_openrgb_patch.c
-├── bridge/                         # Python SDK bridge
+├── openrgb_controller/             # OpenRGB native controller
+│   └── GMMK2Controller/
+│       ├── GMMK2Controller.h
+│       ├── GMMK2Controller.cpp
+│       ├── GMMK2ControllerDetect.cpp
+│       ├── RGBController_GMMK2.h
+│       └── RGBController_GMMK2.cpp
+├── bridge/                         # Python SDK bridge (optional)
 │   ├── openrgb_gmmk2_sdk_server.py
 │   ├── openrgb_gmmk2_test.py
 │   └── start_openrgb_bridge.sh
-├── plugin/                         # Internal-API OpenRGB plugin (C++/Qt)
-│   ├── gmmk2_openrgb_plugin.h
-│   ├── gmmk2_openrgb_plugin.cpp
-│   ├── gmmk2_controller.h
-│   ├── gmmk2_controller.cpp
-│   ├── gmmk2_protocol.h
-│   ├── gmmk2_protocol.cpp
-│   └── gmmk2_openrgb_plugin.pro
-├── scripts/                        # Helper scripts
+├── plugin_experimental/            # Drop-in plugin (does not load, see below)
+│   └── ...
+├── scripts/
 │   └── flash_gmmk2_openrgb.sh
-├── docs/                           # Detailed documentation
+├── docs/
 │   ├── PROTOCOL.md
 │   ├── FIRMWARE.md
+│   ├── CONTROLLER.md
 │   ├── BRIDGE.md
 │   └── PLUGIN.md
-├── openrgb-bridge.service          # systemd unit for the bridge
-├── LICENSE                         # GPL v2
-├── CONTRIBUTING.md                 # Important notes about AI generation
-└── README.md                       # This file
+├── openrgb-bridge.service
+├── LICENSE
+├── CONTRIBUTING.md
+└── README.md
 ```
 
 ## Quick start
 
 1. **Flash the firmware** (see [`docs/FIRMWARE.md`](docs/FIRMWARE.md)).
-2. **Install the plugin** (recommended — works alongside other devices):
+2. **Build OpenRGB with the GMMK2 controller** (recommended):
    ```bash
    cd /home/carlosm/Documents/Dev
    git clone --depth 1 https://gitlab.com/CalcProgrammer1/OpenRGB.git
-   cd OpenRGB+Support/plugin
-   qmake gmmk2_openrgb_plugin.pro
+   cp -r OpenRGB+Support/openrgb_controller/GMMK2Controller OpenRGB/Controllers/
+   cd OpenRGB
+   qmake OpenRGB.pro
    make -j$(nproc)
-   cp libgmmk2_openrgb_plugin.so ~/.config/OpenRGB/plugins/
-   # Now launch OpenRGB normally
-   openrgb
+   sudo cp openrgb /usr/local/bin/openrgb-gmmk2
+   # Use /usr/local/bin/openrgb-gmmk2 or add it to your PATH before /usr/bin/openrgb
    ```
-3. **Or run the bridge** for quick testing without compiling:
+3. **Or run the Python bridge** for quick testing without compiling:
    ```bash
    ./bridge/start_openrgb_bridge.sh
    openrgb --client 127.0.0.1:6742
    ```
+
+See [`docs/CONTROLLER.md`](docs/CONTROLLER.md) for full build and install
+instructions.
 
 ## How it works
 
@@ -138,9 +143,10 @@ See [`docs/PROTOCOL.md`](docs/PROTOCOL.md) for full packet formats.
 
 - **AI-generated**: The code was written with AI assistance and has not been
   reviewed by an experienced OpenRGB or QMK maintainer.
-- **Plugin API dependency**: The OpenRGB plugin uses the public
-  `ResourceManagerInterface` exposed to plugins, but the plugin API can still
-  change between OpenRGB releases.
+- **Compiled controller**: The native integration requires building a custom
+  OpenRGB binary. It cannot be installed as a simple drop-in plugin because
+  OpenRGB does not export the `RGBController` C++ class symbols that plugins
+  would need to subclass.
 - **No upstream guarantee**: This is an independent project. It is not endorsed
   by or affiliated with OpenRGB, Glorious, or Vial.
 

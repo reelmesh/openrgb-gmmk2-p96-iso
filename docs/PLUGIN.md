@@ -1,84 +1,30 @@
 > **⚠️ AI-generated guide** — written with AI assistance.
->
-> This plugin uses OpenRGB's public `ResourceManagerInterface` to register a
-> controller. It is safer than poking internal `ResourceManager` pointers
-> directly, but the plugin API can still change between OpenRGB releases.
 
-# OpenRGB Native Plugin
+# OpenRGB Drop-in Plugin (Experimental / Non-working)
 
-The plugin runs **inside** OpenRGB and registers the GMMK2 as a local controller.
-This means:
+The files in `plugin_experimental/` were an attempt to make a drop-in `.so`
+plugin that runs inside OpenRGB and registers the GMMK2 as a native device.
 
-- No separate bridge process.
-- The keyboard appears alongside your other RGB devices.
-- You launch OpenRGB normally: `openrgb` (no `--client`).
+## Why it does not work
 
-## Requirements
+OpenRGB does **not** export the `RGBController` C++ class symbols from its
+binary. When the plugin tries to subclass `RGBController`, OpenRGB fails to load
+it with:
 
-- OpenRGB source code (headers needed to build)
-- Qt development packages (`qtbase5-dev` or `qt6-base-dev`)
-- hidapi development package (`libhidapi-dev` on Debian/Ubuntu)
-- Build tools: `qmake`, `make`, `g++`
-
-Install on Debian/Ubuntu:
-
-```bash
-sudo apt update
-sudo apt install build-essential qtbase5-dev libhidapi-dev git
+```text
+undefined symbol: _ZTI13RGBController
 ```
 
-## Build
+Because of this, the only supported way to add a new device is to compile the
+controller directly into OpenRGB.
 
-1. Clone OpenRGB next to this repo (the `.pro` file expects `../OpenRGB` by
-   default):
+## What to use instead
 
-   ```bash
-   cd /home/carlosm/Documents/Dev
-   git clone --depth 1 https://gitlab.com/CalcProgrammer1/OpenRGB.git
-   ```
+See [`CONTROLLER.md`](CONTROLLER.md) for the working compiled-controller
+approach.
 
-2. Build the plugin:
+## Keeping the experimental files
 
-   ```bash
-   cd OpenRGB+Support/plugin
-   qmake gmmk2_openrgb_plugin.pro
-   make -j$(nproc)
-   ```
-
-   This produces `libgmmk2_openrgb_plugin.so`.
-
-## Install
-
-Copy the plugin into OpenRGB's user plugin directory:
-
-```bash
-mkdir -p ~/.config/OpenRGB/plugins
-cp libgmmk2_openrgb_plugin.so ~/.config/OpenRGB/plugins/
-```
-
-Restart OpenRGB. The keyboard should appear as **Glorious GMMK V2 96 ISO**.
-
-## Troubleshooting
-
-| Problem | Likely cause | Fix |
-|---|---|---|
-| Plugin not loaded | OpenRGB not looking in user plugins | Check `~/.config/OpenRGB/plugins/` exists and is readable |
-| Device not detected | Firmware not flashed or wrong protocol version | Run `bridge/openrgb_gmmk2_test.py` first |
-| Build fails: `hidapi.h` not found | hidapi headers missing | Install `libhidapi-dev` and verify `/usr/include/hidapi/hidapi.h` exists |
-| Build fails: `OpenRGBPluginInterface.h` not found | `OPENRGB_DIR` wrong | Edit `gmmk2_openrgb_plugin.pro` and set the correct path |
-| OpenRGB crashes on load | API mismatch with your OpenRGB version | Rebuild against the installed OpenRGB source |
-
-## Uninstall
-
-```bash
-rm ~/.config/OpenRGB/plugins/libgmmk2_openrgb_plugin.so
-```
-
-## Note on the `ResourceManagerInterface`
-
-The plugin registers the controller through
-`ResourceManagerInterface::RegisterRGBController(...)`, which is part of the
-public plugin API (`ResourceManagerInterface.h`). It is safer than calling
-internal `ResourceManager` methods directly, but the plugin API version can still
-change. If OpenRGB updates and the plugin stops loading, rebuild it against the
-new OpenRGB source.
+The `plugin_experimental/` directory is kept as a reference and starting point
+in case OpenRGB ever exposes controller symbols to plugins or adds a public
+factory API. It is not recommended for daily use.

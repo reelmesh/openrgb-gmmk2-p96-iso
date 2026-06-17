@@ -1,10 +1,10 @@
 /*********************************************************\\
-| GMMK2 OpenRGB Protocol                                  |
-|                                                         |
-| Raw HID communication using hidapi.                     |
-| Uses the offset OpenRGB protocol (+0x20).               |
-|                                                         |
-| AI-generated with assistance. Provided as-is.           |
+| GMMK2 OpenRGB Hardware Controller                         |
+|                                                           |
+| Low-level HID communication for Glorious GMMK2 P96 ISO. |
+| Uses the offset OpenRGB protocol (+0x20).                 |
+|                                                           |
+| AI-generated with assistance. Provided as-is.             |
 \\*********************************************************/
 
 #pragma once
@@ -16,7 +16,7 @@
 struct hid_device_;
 typedef struct hid_device_ hid_device;
 
-class GMMK2Protocol
+class GMMK2Controller
 {
 public:
     static const uint16_t VID = 0x320F;
@@ -37,12 +37,8 @@ public:
         DIRECT_SET_LEDS      = OFFSET + 0x09,
     };
 
-    GMMK2Protocol();
-    ~GMMK2Protocol();
-
-    bool Open();
-    void Close();
-    bool IsOpen() const;
+    GMMK2Controller(hid_device* dev_handle);
+    ~GMMK2Controller();
 
     bool GetProtocolVersion(uint8_t& version);
     bool SetMode(uint8_t mode, uint8_t speed, uint8_t h, uint8_t s, uint8_t v);
@@ -53,5 +49,5 @@ private:
     hid_device* dev;
 
     bool Send(const uint8_t* data, int len);
-    bool Receive(uint8_t* data, int len, int timeout_ms = 500);
+    bool GetProtocolVersionInternal(hid_device* device, uint8_t& version);
 };
