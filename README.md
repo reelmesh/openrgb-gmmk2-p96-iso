@@ -132,6 +132,8 @@ See [`docs/PROTOCOL.md`](docs/PROTOCOL.md) for full packet formats.
 
 ![OpenRGB LED View screenshot](screenshots/OpenRGB_GMMK2-layout.png)
 
+![Photo of the GMMK2 P96 ISO with the example layout colors](screenshots/Photo_Example_Layout.jpg)
+
 ## Important caveats
 
 - **AI-generated**: The code was written with AI assistance and has not been
