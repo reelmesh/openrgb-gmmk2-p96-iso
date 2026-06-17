@@ -115,8 +115,16 @@ See [`docs/PROTOCOL.md`](docs/PROTOCOL.md) for full packet formats.
 ## Features
 
 - **Vial keeps working** — keymap, layers, macros, and VialRGB are unaffected.
-- **46 OpenRGB modes** including Direct, Static, Breathing, Cycle All, Reactive,
-  Typing Heatmap, Digital Rain, and pixel effects.
+- **46 OpenRGB modes**:
+  Direct, Static, Alphas Mods, Gradient Up Down, Gradient L-R, Breathing,
+  Band Sat, Band Val, Pinwheel Sat, Pinwheel Val, Spiral Sat, Spiral Val,
+  Cycle All, Cycle L-R, Cycle U-D, Cycle Out In, Cycle Out In Dual,
+  Rainbow Chevron, Cycle Pinwheel, Cycle Spiral, Dual Beacon, Rainbow Beacon,
+  Rainbow Pinwheels, Raindrops, Jellybean Rain, Hue Breathing, Hue Pendulum,
+  Hue Wave, Typing Heatmap, Digital Rain, Reactive Simple, Reactive,
+  Reactive Wide, Reactive Multiwide, Reactive Cross, Reactive Multicross,
+  Reactive Nexus, Reactive Multinexus, Splash, Multisplash, Solid Splash,
+  Solid Multisplash, Pixel Rain, Pixel Flow, Pixel Fractal, Off.
 - **2 zones**:
   - **Main Keys** — 100 LEDs arranged as a 6×18 matrix for OpenRGB LED View.
   - **Side LEDs** — 20 LEDs as a linear strip.
