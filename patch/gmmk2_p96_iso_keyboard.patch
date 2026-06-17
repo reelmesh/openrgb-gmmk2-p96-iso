@@ -1,0 +1,93 @@
+diff --git a/keyboards/gmmk/gmmk2/p96/iso/iso.c b/keyboards/gmmk/gmmk2/p96/iso/iso.c
+index 9a5c3573..8590ac12 100644
+--- a/keyboards/gmmk/gmmk2/p96/iso/iso.c
++++ b/keyboards/gmmk/gmmk2/p96/iso/iso.c
+@@ -301,6 +301,31 @@ led_config_t g_led_config = {{
+     2, 2, 2, 2, 2, 2, 2, 2, 2, 2,
+     2, 2, 2, 2, 2, 2, 2, 2, 2, 2
+ } };
++
++/* OpenRGB offset-protocol hooks (see firmware/openrgb_merged.c) */
++/* Note: via.c provides an early-intercept for OpenRGB commands,
++   so this raw_hid_receive_kb is a belt-and-suspenders fallback. */
++#include "quantum/openrgb_merged.h"
++
++void raw_hid_receive_kb(uint8_t *data, uint8_t length) {
++    if (openrgb_merged_handle(data, length)) {
++        return;
++    }
++    data[0] = 0xFF; /* id_unhandled */
++}
++
++bool rgb_matrix_indicators_advanced_kb(uint8_t led_min, uint8_t led_max) {
++    if (openrgb_direct_mode_active) {
++        for (uint8_t i = led_min; i < led_max && i < RGB_MATRIX_LED_COUNT; i++) {
++            rgb_matrix_set_color(i,
++                g_openrgb_direct_mode_colors[i].r,
++                g_openrgb_direct_mode_colors[i].g,
++                g_openrgb_direct_mode_colors[i].b);
++        }
++    }
++    return false;
++}
++
+ #endif
+ 
+ #ifdef EEPROM_ENABLE
+diff --git a/keyboards/gmmk/gmmk2/p96/iso/keymaps/vial/config.h b/keyboards/gmmk/gmmk2/p96/iso/keymaps/vial/config.h
+index 23f01e68..e27407b9 100644
+--- a/keyboards/gmmk/gmmk2/p96/iso/keymaps/vial/config.h
++++ b/keyboards/gmmk/gmmk2/p96/iso/keymaps/vial/config.h
+@@ -21,3 +21,9 @@
+ #define VIAL_UNLOCK_COMBO_COLS { 0, 3 }
+ 
+ #define DYNAMIC_KEYMAP_LAYER_COUNT 3
++
++/* OpenRGB offset protocol config */
++#define OPENRGB_MERGED_OFFSET 0x20
++#define OPENRGB_DIRECT_MODE_STARTUP_RED 255
++#define OPENRGB_DIRECT_MODE_STARTUP_GREEN 0
++#define OPENRGB_DIRECT_MODE_STARTUP_BLUE 0
+diff --git a/keyboards/gmmk/gmmk2/p96/iso/keymaps/vial/rules.mk b/keyboards/gmmk/gmmk2/p96/iso/keymaps/vial/rules.mk
+index df523e3b..8ea73a75 100644
+--- a/keyboards/gmmk/gmmk2/p96/iso/keymaps/vial/rules.mk
++++ b/keyboards/gmmk/gmmk2/p96/iso/keymaps/vial/rules.mk
+@@ -5,3 +5,6 @@ TAP_DANCE_ENABLE = yes
+ COMBO_ENABLE = no
+ VIALRGB_ENABLE=yes
+ REPEAT_KEY_ENABLE = no
++
++# OpenRGB offset protocol support
++SRC += quantum/openrgb_merged.c
+diff --git a/quantum/via.c b/quantum/via.c
+index 1911c4a5..0cb8e7c0 100644
+--- a/quantum/via.c
++++ b/quantum/via.c
+@@ -65,6 +65,10 @@
+ #include "vialrgb.h"
+ #endif
+ 
++#ifdef OPENRGB_MERGED_OFFSET
++#    include "quantum/openrgb_merged.h"
++#endif
++
+ // Forward declare some helpers.
+ #if defined(VIA_QMK_BACKLIGHT_ENABLE)
+ void via_qmk_backlight_set_value(uint8_t *data);
+@@ -212,6 +216,16 @@ void raw_hid_receive(uint8_t *data, uint8_t length) {
+     uint8_t *command_id   = &(data[0]);
+     uint8_t *command_data = &(data[1]);
+ 
++#ifdef OPENRGB_MERGED_OFFSET
++    /* Early-intercept: OpenRGB offset commands bypass VIA's switch entirely */
++    if (openrgb_is_offset_command(*command_id)) {
++        if (openrgb_merged_handle(data, length)) {
++            raw_hid_send(data, length);
++        }
++        return;
++    }
++#endif
++
+ #ifdef VIAL_ENABLE
+     /* When unlock is in progress, we can only react to a subset of commands */
+     if (vial_unlock_in_progress) {

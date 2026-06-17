@@ -1,0 +1,41 @@
+# Build artifacts
+*.o
+*.so
+*.a
+*.dll
+*.exe
+moc_*.cpp
+moc_*.h
+ui_*.h
+.qmake.stash
+Makefile
+build/
+*.pro.user
+*.pro.user.*
+
+# Python
+__pycache__/
+*.pyc
+*.pyo
+*.egg-info/
+.venv/
+venv/
+
+# Firmware binaries (user builds them locally)
+*.bin
+*.hex
+*.uf2
+
+# Logs
+*.log
+
+# IDE
+.vscode/
+.idea/
+*.swp
+*.swo
+*~
+
+# OS
+.DS_Store
+Thumbs.db

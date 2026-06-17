@@ -1,0 +1,19 @@
+[Unit]
+Description=OpenRGB GMMK2 P96 ISO SDK bridge
+After=network.target
+
+[Service]
+Type=simple
+ExecStart=/usr/bin/python3 -u /home/carlosm/Documents/Dev/OpenRGB+Support/bridge/openrgb_gmmk2_sdk_server.py
+WorkingDirectory=/home/carlosm/Documents/Dev/OpenRGB+Support/bridge
+Environment="PYTHONPATH=/home/carlosm/Documents/Dev/OpenRGB+Support/bridge"
+Restart=on-failure
+RestartSec=5
+
+# The bridge needs raw HID access to /dev/hidraw*.
+# Add the user to the 'input' or 'plugdev' group, or run as root.
+User=root
+Group=root
+
+[Install]
+WantedBy=multi-user.target
