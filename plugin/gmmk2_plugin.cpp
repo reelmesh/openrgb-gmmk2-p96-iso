@@ -24,7 +24,7 @@ OpenRGBPluginInfo GMMK2Plugin::GetPluginInfo()
     info.Description = "AI-generated plugin for Glorious GMMK2 P96 ISO with Vial firmware. Uses the offset OpenRGB protocol.";
     info.Version     = "0.1.0";
     info.Commit      = "";
-    info.URL         = "https://github.com/carlosm/openrgb-gmmk2-p96-iso";
+    info.URL         = "https://github.com/reelmesh/openrgb-gmmk2-p96-iso";
     info.Location    = OPENRGB_PLUGIN_LOCATION_SETTINGS;
     info.Label       = "GMMK2";
     return info;
